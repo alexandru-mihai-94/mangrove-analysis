@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Okinawa Mangrove Temporal Analysis | AlphaEarth Feature Vector Analysis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #1e293b;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+            color: white;
+            padding: 2rem 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .header p {
+            text-align: center;
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .methodology {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .methodology h2 {
+            color: #0284c7;
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 3px solid #0ea5e9;
+        }
+
+        .methodology h3 {
+            color: #334155;
+            font-size: 1.3rem;
+            margin: 1.5rem 0 1rem 0;
+            font-weight: 600;
+        }
+
+        .methodology p {
+            margin-bottom: 1rem;
+            text-align: justify;
+            color: #475569;
+        }
+
+        .methodology ul, .methodology ol {
+            margin-left: 2rem;
+            margin-bottom: 1rem;
+            color: #475569;
+        }
+
+        .methodology li {
+            margin-bottom: 0.5rem;
+        }
+
+        .methodology code {
+            background: #f1f5f9;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: #dc2626;
+        }
+
+        .methodology .formula {
+            background: #f8fafc;
+            border-left: 4px solid #0ea5e9;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+        }
+
+        .highlight-box {
+            background: #dbeafe;
+            border-left: 4px solid #0284c7;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+
+        .highlight-box strong {
+            color: #0c4a6e;
+        }
+
+        .maps-section {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .maps-section h2 {
+            color: #0284c7;
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .maps-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .map-panel {
+            background: #f8fafc;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .map-panel h3 {
+            background: #0284c7;
+            color: white;
+            padding: 1rem;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+
+        .map-panel iframe {
+            width: 100%;
+            height: 600px;
+            border: none;
+            display: block;
+        }
+
+        .map-panel .description {
+            padding: 1rem;
+            background: white;
+            color: #475569;
+            font-size: 0.95rem;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .footer a {
+            color: #0284c7;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 1024px) {
+            .maps-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .methodology {
+                padding: 1.5rem;
+            }
+        }
+
+        .badge {
+            display: inline-block;
+            background: #0ea5e9;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-right: 0.5rem;
+        }
+
+        .step-number {
+            display: inline-block;
+            background: #0284c7;
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 28px;
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🌿 Okinawa Mangrove Temporal Analysis</h1>
+        <p>Satellite-Based Environmental Monitoring Using Google AlphaEarth Deep Learning Embeddings</p>
+    </div>
+
+    <div class="container">
+        <!-- Methodology Section -->
+        <div class="methodology">
+            <h2>Methodology: AlphaEarth Temporal Change Detection</h2>
+
+            <div class="highlight-box">
+                <strong>Objective:</strong> Identify and quantify temporal changes in Okinawan mangrove ecosystems using Google AlphaEarth satellite embeddings to detect environmental hotspots and assess ecosystem health over time (2017-2023).
+            </div>
+
+            <h3><span class="step-number">1</span>AlphaEarth Feature Extraction</h3>
+            <p>
+                Google AlphaEarth is a deep learning model trained on massive satellite imagery datasets that generates 65-dimensional feature vectors for each satellite image pixel. These embeddings capture complex environmental patterns including spectral characteristics, textural information, seasonal variations, and vegetation indicators that are not easily discernible through traditional spectral band analysis.
+            </p>
+
+            <p><strong>Data Acquisition:</strong></p>
+            <ul>
+                <li><span class="badge">Source</span> Multi-spectral satellite imagery (Sentinel-2, Landsat)</li>
+                <li><span class="badge">Resolution</span> 10-30 meters per pixel</li>
+                <li><span class="badge">Temporal</span> Annual composites from 2017-2023</li>
+                <li><span class="badge">Output</span> 65 floating-point values (A00-A64) per pixel</li>
+            </ul>
+
+            <h3><span class="step-number">2</span>Temporal Change Analysis Method</h3>
+            <p>
+                For each geographic point within the mangrove regions, we compute feature vector changes across time using Euclidean distance metrics in the 65-dimensional embedding space. This approach captures multivariate environmental changes more comprehensively than single-band differencing.
+            </p>
+
+            <div class="formula">
+<strong>Year-to-Year Change:</strong>
+Δt = ||v(t+1) - v(t)||₂
+
+where v(t) is the 65-dimensional feature vector at year t
+
+<strong>Total Temporal Change:</strong>
+Δtotal = ||v(2023) - v(2017)||₂
+
+<strong>Cumulative Change:</strong>
+Δcumulative = Σ ||v(t+1) - v(t)||₂ for t ∈ [2017, 2022]
+
+<strong>Change Score (weighted combination):</strong>
+Score = 0.4 × Δtotal + 0.3 × Δcumulative + 0.3 × σtemporal²
+
+where σtemporal² is the temporal variance of feature vectors
+            </div>
+
+            <h3><span class="step-number">3</span>Spatial Hotspot Identification</h3>
+            <p>
+                Most dynamic points are identified by:
+            </p>
+            <ol>
+                <li><strong>Point-wise temporal analysis:</strong> For each unique geographic coordinate, calculate the total vector change from 2017 to 2023</li>
+                <li><strong>Regional ranking:</strong> Within each mangrove region, rank all points by their change magnitude</li>
+                <li><strong>Hotspot selection:</strong> Top 3-5 points per region with highest change scores are marked as environmental hotspots (red star markers on maps)</li>
+                <li><strong>Validation:</strong> Cross-reference with year-to-year consistency to avoid noise artifacts</li>
+            </ol>
+
+            <p>
+                These hotspots represent locations where the satellite-derived environmental signature has changed most significantly, potentially indicating:
+            </p>
+            <ul>
+                <li>Ecosystem health degradation or recovery</li>
+                <li>Hydrological pattern changes</li>
+                <li>Anthropogenic impacts (development, restoration efforts)</li>
+                <li>Climate-driven vegetation shifts</li>
+                <li>Sediment dynamics or tidal pattern alterations</li>
+            </ul>
+
+            <h3><span class="step-number">4</span>Region Boundary Extraction</h3>
+            <p>
+                Mangrove region polygons were manually digitized from the <a href="https://www.manglobal.or.jp/okinawahonto/hiyagon/" target="_blank" style="color: #0284c7; text-decoration: underline;">Mangrove Global Initiative Japan (manglobal.or.jp)</a> conservation database. This process involved:
+            </p>
+
+            <ol>
+                <li><strong>Source Identification:</strong> Navigate to the Okinawa Honto mangrove conservation pages at <code>https://www.manglobal.or.jp/okinawahonto/hiyagon/</code></li>
+                <li><strong>Satellite Imagery Analysis:</strong> Reference satellite imagery and conservation zone maps provided on the website to identify mangrove extent boundaries</li>
+                <li><strong>Google Earth Digitization:</strong>
+                    <ul>
+                        <li>Open Google Earth Pro</li>
+                        <li>Navigate to coordinates specified in the manglobal.or.jp database</li>
+                        <li>Use the Polygon tool to manually trace mangrove boundaries visible in satellite imagery</li>
+                        <li>Cross-reference with conservation zone boundaries from manglobal.or.jp</li>
+                        <li>Verify polygon accuracy using high-resolution imagery layers (2020-2023)</li>
+                    </ul>
+                </li>
+                <li><strong>Multi-Region Segmentation:</strong> For complex sites like Hiyagon Wetland (比屋根湿地), subdivide the area into 11 sub-regions based on:
+                    <ul>
+                        <li>Hydrological connectivity patterns</li>
+                        <li>Vegetation density variations visible in satellite imagery</li>
+                        <li>Conservation management zones from manglobal.or.jp</li>
+                        <li>Accessibility and tidal influence zones</li>
+                    </ul>
+                </li>
+                <li><strong>KML Export:</strong> Save polygons as KML files with proper coordinate system (WGS84) for programmatic analysis</li>
+                <li><strong>Validation:</strong> Verify polygon coordinates overlap with AlphaEarth pixel locations (coordinate system alignment check)</li>
+            </ol>
+
+            <div class="highlight-box">
+                <strong>Data Integration:</strong> The combination of expert-curated conservation boundaries (manglobal.or.jp) with automated satellite feature extraction (AlphaEarth) enables scalable yet ecologically-informed environmental monitoring. Polygon boundaries ensure analysis focuses on confirmed mangrove habitats rather than arbitrary geographic tiles.
+            </div>
+
+            <h3><span class="step-number">5</span>Regional Statistics & Visualization</h3>
+            <p>
+                For each region and year, we compute:
+            </p>
+            <ul>
+                <li><strong>Average Feature Vector:</strong> Mean of all 65 dimensions across pixels within the region polygon</li>
+                <li><strong>Temporal Variance:</strong> Standard deviation of feature vectors across years</li>
+                <li><strong>Point Count:</strong> Number of satellite pixels assigned to the region (data coverage indicator)</li>
+                <li><strong>Change Metrics:</strong> Regional-level temporal change scores for comparative analysis</li>
+            </ul>
+
+            <p>
+                Interactive maps display:
+            </p>
+            <ul>
+                <li><strong>KML Region Boundaries:</strong> Color-coded polygons representing mangrove conservation zones</li>
+                <li><strong>Hotspot Markers:</strong> Red stars indicating locations with highest temporal change</li>
+                <li><strong>Satellite Basemap:</strong> High-resolution imagery for visual context</li>
+                <li><strong>Popup Statistics:</strong> Click markers/regions to view quantitative change metrics</li>
+            </ul>
+        </div>
+
+        <!-- Interactive Maps Section -->
+        <div class="maps-section">
+            <h2>Interactive Temporal Analysis Maps</h2>
+            <p style="text-align: center; color: #64748b; margin-bottom: 1.5rem;">
+                Click on region boundaries or red star markers to view detailed change statistics and coordinates
+            </p>
+
+            <div class="maps-grid">
+                <!-- Hiyagon Wetland Map -->
+                <div class="map-panel">
+                    <h3>🌊 Hiyagon Wetland (比屋根湿地) | 11 Sub-Regions</h3>
+                    <iframe src="hiyagon_interactive_map_11regions.html" title="Hiyagon Wetland Temporal Analysis"></iframe>
+                    <div class="description">
+                        <strong>Site:</strong> Hiyagon Wetland, Okinawa<br>
+                        <strong>Analysis:</strong> Fine-grained 11 sub-region segmentation<br>
+                        <strong>Features:</strong> Tidal zone dynamics, vegetation gradient analysis<br>
+                        <strong>Data Source:</strong> <a href="https://www.manglobal.or.jp/okinawahonto/hiyagon/" target="_blank">manglobal.or.jp/okinawahonto/hiyagon</a>
+                    </div>
+                </div>
+
+                <!-- Kin Mangrove Map -->
+                <div class="map-panel">
+                    <h3>🏝️ Kin/Kokuba River Mangroves (金武・国場川)</h3>
+                    <iframe src="kin_mangrove_interactive_map.html" title="Kin Mangrove Temporal Analysis"></iframe>
+                    <div class="description">
+                        <strong>Site:</strong> Kin Town / Kokuba River mangrove forests<br>
+                        <strong>Analysis:</strong> Multi-patch mangrove ecosystem monitoring<br>
+                        <strong>Features:</strong> River corridor dynamics, urban interface zones<br>
+                        <strong>Conservation:</strong> Protected zones referenced from manglobal.or.jp database
+                    </div>
+                </div>
+            </div>
+
+            <div class="highlight-box" style="margin-top: 2rem;">
+                <strong>How to Use:</strong>
+                <ul style="margin-top: 0.5rem; margin-bottom: 0;">
+                    <li>🗺️ Toggle between satellite and street view using layer control</li>
+                    <li>🔍 Zoom in/out to explore different spatial scales</li>
+                    <li>⭐ Red stars mark the most environmentally dynamic locations (highest AlphaEarth vector change 2017-2023)</li>
+                    <li>📊 Click any region boundary to view change score statistics</li>
+                    <li>📍 Click hotspot markers to see coordinates and detailed change metrics</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>
+            <strong>Alexandru Mihai</strong> | Senior Research Technician - Computer Vision & Bioinformatics<br>
+            Okinawa Institute of Science and Technology (OIST) | Marine Climate Change Unit<br>
+            📧 <a href="mailto:alexandru-mihai@oist.jp">alexandru-mihai@oist.jp</a> |
+            🔗 <a href="https://github.com/alexandru-mihai-94" target="_blank">GitHub</a> |
+            🌐 <a href="https://alexandru-mihai.site" target="_blank">Portfolio</a>
+        </p>
+        <p style="margin-top: 1rem; font-size: 0.85rem;">
+            Data Sources: Google AlphaEarth Embeddings | <a href="https://www.manglobal.or.jp" target="_blank">Mangrove Global Initiative Japan</a><br>
+            Satellite Imagery: Sentinel-2, Landsat | Temporal Range: 2017-2023
+        </p>
+        <p style="margin-top: 1rem; font-size: 0.85rem; color: #94a3b8;">
+            © 2025 | MIT License | Generated with Python, Folium, and Google Earth Engine
+        </p>
+    </div>
+</body>
+</html>

@@ -66,3 +66,7 @@ examples/*
 
 # OS
 Thumbs.db
+# Allow specific HTML visualizations
+\!hiyagon_interactive_map_11regions.html
+\!kin_mangrove_interactive_map.html
+\!mangrove_temporal_analysis_viewer.html
