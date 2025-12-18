@@ -246,37 +246,23 @@
                 <li><span class="badge">Output</span> 65 floating-point values (A00-A64) per pixel</li>
             </ul>
 
-            <h3><span class="step-number">2</span>Temporal Change Analysis Method</h3>
+            <h3><span class="step-number">2</span>Spatial Hotspot Identification</h3>
             <p>
-                For each geographic point within the mangrove regions, we compute feature vector changes across time using Euclidean distance metrics in the 65-dimensional embedding space. This approach captures multivariate environmental changes more comprehensively than single-band differencing.
+                Most dynamic points are identified using a simple <strong>Euclidean distance metric in the 65-dimensional AlphaEarth embedding space</strong>. For each geographic point within the mangrove regions, we compute the vector distance between 2017 and 2023 feature vectors:
             </p>
 
             <div class="formula">
-<strong>Year-to-Year Change:</strong>
-Δt = ||v(t+1) - v(t)||₂
+<strong>Temporal Change Calculation:</strong>
+Δ = ||v₂₀₂₃ - v₂₀₁₇||₂ = √(Σᵢ₌₀⁶⁴ (vᵢ,₂₀₂₃ - vᵢ,₂₀₁₇)²)
 
-where v(t) is the 65-dimensional feature vector at year t
-
-<strong>Total Temporal Change:</strong>
-Δtotal = ||v(2023) - v(2017)||₂
-
-<strong>Cumulative Change:</strong>
-Δcumulative = Σ ||v(t+1) - v(t)||₂ for t ∈ [2017, 2022]
-
-<strong>Change Score (weighted combination):</strong>
-Score = 0.4 × Δtotal + 0.3 × Δcumulative + 0.3 × σtemporal²
-
-where σtemporal² is the temporal variance of feature vectors
+where v is the 65-dimensional AlphaEarth feature vector (A00-A64)
             </div>
 
-            <h3><span class="step-number">3</span>Spatial Hotspot Identification</h3>
-            <p>
-                Most dynamic points are identified by:
-            </p>
+            <p><strong>Hotspot Identification Process:</strong></p>
             <ol>
-                <li><strong>Point-wise temporal analysis:</strong> For each unique geographic coordinate, calculate the total vector change from 2017 to 2023</li>
-                <li><strong>Regional ranking:</strong> Within each mangrove region, rank all points by their change magnitude</li>
-                <li><strong>Hotspot selection:</strong> Top 3-5 points per region with highest change scores are marked as environmental hotspots (red star markers on maps)</li>
+                <li><strong>Point-wise temporal analysis:</strong> For each unique geographic coordinate, calculate the Euclidean distance between 2017 and 2023 feature vectors in the 65-dimensional space</li>
+                <li><strong>Regional ranking:</strong> Within each mangrove region, rank all points by their change magnitude (Euclidean distance)</li>
+                <li><strong>Hotspot selection:</strong> Top 3-5 points per region with highest Euclidean distances are marked as environmental hotspots (red star markers on maps)</li>
                 <li><strong>Validation:</strong> Cross-reference with year-to-year consistency to avoid noise artifacts</li>
             </ol>
 
@@ -291,40 +277,39 @@ where σtemporal² is the temporal variance of feature vectors
                 <li>Sediment dynamics or tidal pattern alterations</li>
             </ul>
 
-            <h3><span class="step-number">4</span>Region Boundary Extraction</h3>
+            <h3><span class="step-number">3</span>Region Boundary Extraction</h3>
             <p>
-                Mangrove region polygons were manually digitized from the <a href="https://www.manglobal.or.jp/okinawahonto/hiyagon/" target="_blank" style="color: #0284c7; text-decoration: underline;">Mangrove Global Initiative Japan (manglobal.or.jp)</a> conservation database. This process involved:
+                Mangrove region polygons were obtained directly from the <a href="https://www.manglobal.or.jp/okinawahonto/hiyagon/" target="_blank" style="color: #0284c7; text-decoration: underline;">Mangrove Global Initiative Japan (manglobal.or.jp)</a> Google Maps database, which provides pre-digitized conservation zone boundaries for mangrove sites across Okinawa.
             </p>
 
+            <div class="highlight-box">
+                <strong>Direct KML Download Process:</strong><br>
+                Region boundaries are downloaded directly from the Google Maps interface at:<br>
+                <a href="https://www.google.com/maps/d/viewer?mid=1UWET-y7O5wSp-iWmha1GEGJdwHEU1rQ&femb=1&ll=26.311748501365372%2C127.82731150000001&z=19" target="_blank" style="color: #0284c7; text-decoration: underline; word-break: break-all;">
+                    https://www.google.com/maps/d/viewer?mid=1UWET-y7O5wSp-iWmha1GEGJdwHEU1rQ
+                </a>
+            </div>
+
             <ol>
-                <li><strong>Source Identification:</strong> Navigate to the Okinawa Honto mangrove conservation pages at <code>https://www.manglobal.or.jp/okinawahonto/hiyagon/</code></li>
-                <li><strong>Satellite Imagery Analysis:</strong> Reference satellite imagery and conservation zone maps provided on the website to identify mangrove extent boundaries</li>
-                <li><strong>Google Earth Digitization:</strong>
+                <li><strong>Access Google Maps Database:</strong> Navigate to the manglobal.or.jp Google Maps link containing pre-digitized mangrove conservation zones</li>
+                <li><strong>Select Region of Interest:</strong> Identify the specific mangrove site (e.g., Hiyagon Wetland, Kin mangroves, Kokuba River)</li>
+                <li><strong>Download KML:</strong>
                     <ul>
-                        <li>Open Google Earth Pro</li>
-                        <li>Navigate to coordinates specified in the manglobal.or.jp database</li>
-                        <li>Use the Polygon tool to manually trace mangrove boundaries visible in satellite imagery</li>
-                        <li>Cross-reference with conservation zone boundaries from manglobal.or.jp</li>
-                        <li>Verify polygon accuracy using high-resolution imagery layers (2020-2023)</li>
+                        <li>Click the ⋮ menu icon on the Google Maps interface</li>
+                        <li>Select "Export to KML/KMZ"</li>
+                        <li>Choose KML format (not KMZ) for direct Python processing</li>
+                        <li>Download saves polygon geometries with WGS84 coordinates</li>
                     </ul>
                 </li>
-                <li><strong>Multi-Region Segmentation:</strong> For complex sites like Hiyagon Wetland (比屋根湿地), subdivide the area into 11 sub-regions based on:
-                    <ul>
-                        <li>Hydrological connectivity patterns</li>
-                        <li>Vegetation density variations visible in satellite imagery</li>
-                        <li>Conservation management zones from manglobal.or.jp</li>
-                        <li>Accessibility and tidal influence zones</li>
-                    </ul>
-                </li>
-                <li><strong>KML Export:</strong> Save polygons as KML files with proper coordinate system (WGS84) for programmatic analysis</li>
-                <li><strong>Validation:</strong> Verify polygon coordinates overlap with AlphaEarth pixel locations (coordinate system alignment check)</li>
+                <li><strong>Multi-Region Processing:</strong> For sites with multiple conservation zones (e.g., Hiyagon Wetland with 11 sub-regions), the KML file contains all polygon boundaries as separate Placemark features</li>
+                <li><strong>Coordinate Validation:</strong> Verify downloaded KML coordinates align with AlphaEarth pixel locations (WGS84 coordinate system standard ensures compatibility)</li>
             </ol>
 
             <div class="highlight-box">
-                <strong>Data Integration:</strong> The combination of expert-curated conservation boundaries (manglobal.or.jp) with automated satellite feature extraction (AlphaEarth) enables scalable yet ecologically-informed environmental monitoring. Polygon boundaries ensure analysis focuses on confirmed mangrove habitats rather than arbitrary geographic tiles.
+                <strong>Data Integration:</strong> Using pre-digitized conservation boundaries from manglobal.or.jp's Google Maps database ensures analysis focuses on expert-validated mangrove habitats. This approach combines authoritative conservation zone mapping with automated satellite feature extraction (AlphaEarth) for scalable environmental monitoring.
             </div>
 
-            <h3><span class="step-number">5</span>Regional Statistics & Visualization</h3>
+            <h3><span class="step-number">4</span>Regional Statistics & Visualization</h3>
             <p>
                 For each region and year, we compute:
             </p>
