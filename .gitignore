@@ -1,72 +1,33 @@
 # Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.so
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
 *.egg-info/
-.installed.cfg
-*.egg
+.ipynb_checkpoints/
 
 # Virtual environments
 venv/
-ENV/
+.venv/
 env/
-.venv
 
-# IDEs
+# Editors and OS
 .vscode/
 .idea/
 *.swp
-*.swo
-*~
 .DS_Store
+Thumbs.db
 
-# Jupyter Notebook
-.ipynb_checkpoints
-*.ipynb
-
-# Data files (large CSVs, KML files)
+# Input data (large, kept out of the repository)
 *.csv
 *.kml
 *.kmz
 *.parquet
-!example_data.csv
+*.tif
 
-# Output files
-outputs/*.png
-outputs/*.html
-outputs/*.pdf
-
-# Keep output directories but not files
+# Generated results
 outputs/*
 !outputs/.gitkeep
-examples/*
-!examples/.gitkeep
-!examples/*.py
 
-# Logs
-*.log
-
-# Environment variables
+# Local settings
 .env
 .gee_project_id
-
-# OS
-Thumbs.db
-# Allow specific HTML visualizations
-\!hiyagon_interactive_map_11regions.html
-\!kin_mangrove_interactive_map.html
-\!mangrove_temporal_analysis_viewer.html
+*.log
