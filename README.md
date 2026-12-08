@@ -1,385 +1,130 @@
-# Mangrove Analysis: AlphaEarth Temporal Feature Vector Analysis
+# Mangrove Change Detection with AlphaEarth Embeddings
 
-Satellite-based mangrove ecosystem monitoring using Google AlphaEarth embeddings for temporal change detection and spatial analysis in Okinawa, Japan.
+This repository tracks how mangrove stands in Okinawa, Japan, have changed since 2017. It uses Google's AlphaEarth satellite embeddings: for every 10 m pixel and every year, AlphaEarth gives a 64-number summary of what the ground looks like. If a pixel's summary shifts a lot between years, something on the ground has changed there: the stand has grown, died back, flooded or been cleared.
 
-## 🌿 Project Overview
+The script reads those embeddings together with a KML file of mangrove region outlines. It measures how much each region has changed, finds the pixels that changed the most, and writes a summary figure, an interactive map and CSV tables.
 
-This project leverages **Google AlphaEarth** satellite embeddings to identify and quantify temporal changes in Okinawan mangrove ecosystems. By processing multi-spectral satellite imagery through AlphaEarth's deep learning feature extractor, we generate high-dimensional feature vectors (65 dimensions) that capture complex environmental patterns across time.
+**Live results:** [alexandru-mihai.com/mangrove-analysis](https://alexandru-mihai.com/mangrove-analysis/mangrove_temporal_analysis_viewer.html), with interactive maps for Hiyagon Wetland and the Kin / Kokuba River mangroves.
 
-### Key Features
+## How it works
 
-- **Temporal Change Detection**: Track mangrove ecosystem changes from 2017-2023
-- **Spatial Analysis**: Analyze multiple mangrove regions using KML-defined boundaries
-- **Feature Vector Analysis**: Process 65-dimensional AlphaEarth embeddings
-- **Interactive Visualizations**: Generate HTML maps with Folium for exploring results
-- **Statistical Reporting**: Comprehensive CSV exports and matplotlib visualizations
+1. **Load the embeddings.** The input is a CSV with one row per pixel per year: `longitude`, `latitude`, `year` and the 64 embedding values `A00` to `A63`.
+2. **Load the regions.** Polygons are read from a KML file. The region outlines used here come from the [Mangrove Global Initiative Japan](https://www.manglobal.or.jp/okinawahonto/hiyagon/) map of Okinawan mangrove sites, exported from Google My Maps as KML.
+3. **Match pixels to regions.** Each pixel goes to the polygon it falls inside. Pixels outside every polygon are dropped.
+4. **Measure regional change.** For each region the script averages the embeddings for each year, then measures how far that average moves:
+   - *total change*: the distance between the first and last year
+   - *cumulative change*: the sum of the year-to-year distances
+   - *temporal variance*: how spread out the yearly averages are
 
-## 📊 What It Does
+   These are combined into one change score (`0.4 × total + 0.3 × cumulative + 0.3 × variance`) used to rank the regions.
+5. **Find hotspots.** Every pixel is scored by how far its own embedding moved from the first year to the last. The highest-scoring pixels in each region are marked on the map.
 
-### 1. Regional Analysis (`mangrove_analysis.py`)
+All distances are ordinary Euclidean distances in the 64-dimensional embedding space.
 
-Analyzes mangrove data across multiple regions defined in KML files:
-
-- Parses KML polygon boundaries
-- Assigns satellite data points to regions
-- Calculates spectral statistics (mean, std) for each region and year
-- Generates comparison visualizations showing:
-  - Data point counts over time
-  - Mean spectral values by region
-  - Vegetation indices (band differences)
-  - Heatmaps of temporal-spatial patterns
-
-**Output:**
-- `mangrove_comparison.png`: Multi-panel visualization
-- `region_comparison_summary.csv`: Statistical summary
-
-### 2. Temporal Change Analysis (`mangrove_temporal_analysis.py`)
-
-Advanced temporal analysis focusing on feature vector dynamics:
-
-- Identifies top 5 largest mangrove regions by area
-- Calculates average feature vectors per region/year
-- Computes temporal change metrics:
-  - Year-to-year vector changes
-  - Total change (first to last year)
-  - Cumulative change over time
-  - Temporal variance
-- Identifies most dynamic individual points
-- Creates interactive maps with satellite imagery
-
-**Output:**
-- `mangrove_temporal_analysis.png`: 6-panel comprehensive analysis
-- `mangrove_interactive_map.html`: Interactive Folium map
-- `regional_temporal_analysis.csv`: Region-level statistics
-- `average_vectors_by_year.csv`: Feature vectors over time
-- `most_dynamic_points.csv`: Hotspots of change
-
-### 3. Feature Analysis (`mangrove_feature_analysis.py`)
-
-Analyzes specific feature dimensions and their temporal evolution across regions.
-
-### 4. Regional Specific Analysis (`hiyagon_temporal_analysis.py`)
-
-Example implementation for Hiyagon Wetland (比屋根湿地) with 11 sub-regions.
-
-## 🚀 Quick Start
-
-### Installation
+## Getting started
 
 ```bash
-# Clone the repository
-git clone https://github.com/yourusername/mangrove-analysis.git
+git clone https://github.com/alexandru-mihai-94/mangrove-analysis.git
 cd mangrove-analysis
-
-# Create virtual environment (recommended)
 python -m venv venv
-source venv/bin/activate  # On Windows: venv\\Scripts\\activate
-
-# Install dependencies
+source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### Data Requirements
+Run the analysis on your own CSV and KML:
 
-You need two types of input files:
-
-1. **CSV Data**: AlphaEarth embeddings with structure:
-   ```
-   latitude, longitude, year, A00, A01, A02, ..., A64
-   ```
-   - 65 feature columns (A00-A64) representing AlphaEarth embeddings
-   - Geographic coordinates (WGS84)
-   - Year column for temporal analysis
-
-2. **KML Files**: Region boundaries exported from Google Earth
-   - Must contain Polygon geometries
-   - Can include multiple regions as Placemarks
-
-### Usage
-
-#### Basic Regional Analysis
-
-```python
-from mangrove_analysis import MangroveAnalyzer
-
-# Initialize analyzer
-analyzer = MangroveAnalyzer(
-    csv_path="path/to/mangrove_data.csv",
-    kml_path="path/to/regions.kml"
-)
-
-# Run complete analysis
-analyzer.load_csv_data()
-analyzer.parse_kml_regions()
-analyzer.assign_points_to_regions()
-analyzer.analyze_regions_by_year()
-summary_df = analyzer.create_comparison_visualizations()
-analyzer.generate_summary_report()
-
-# Save results
-summary_df.to_csv('results.csv', index=False)
-```
-
-#### Temporal Change Analysis
-
-```python
-from mangrove_temporal_analysis import MangroveTemporalAnalyzer
-
-# Initialize temporal analyzer
-analyzer = MangroveTemporalAnalyzer(
-    csv_path="path/to/mangrove_data.csv",
-    kml_path="path/to/regions.kml"
-)
-
-# Run temporal analysis
-analyzer.load_data()
-analyzer.parse_kml_and_get_top5()
-analyzer.assign_points_to_top5()
-analyzer.calculate_average_vectors_by_year()
-analyzer.analyze_temporal_changes()
-analyzer.find_most_dynamic_points()
-analyzer.create_satellite_visualization()
-analyzer.generate_comprehensive_report()
-analyzer.save_results()
-```
-
-## 📁 Project Structure
-
-```
-mangrove-analysis/
-├── README.md
-├── requirements.txt
-├── .gitignore
-├── mangrove_analysis.py           # Regional comparison analysis
-├── mangrove_temporal_analysis.py  # Temporal change detection
-├── mangrove_feature_analysis.py   # Feature dimension analysis
-├── hiyagon_temporal_analysis.py   # Example: Hiyagon wetland analysis
-├── examples/                       # Example usage scripts
-│   └── example_workflow.py
-└── outputs/                        # Generated visualizations and reports
-    ├── mangrove_comparison.png
-    ├── mangrove_temporal_analysis.png
-    ├── mangrove_interactive_map.html
-    └── *.csv
-```
-
-## 🔬 Methodology
-
-### AlphaEarth Feature Extraction
-
-Google AlphaEarth provides 65-dimensional feature vectors for each satellite image pixel:
-
-1. **Data Source**: Multi-spectral satellite imagery (Sentinel-2, Landsat)
-2. **Feature Extraction**: Deep learning model trained on massive satellite datasets
-3. **Output**: 65 floating-point values per pixel capturing:
-   - Spectral characteristics
-   - Textural patterns
-   - Seasonal variations
-   - Environmental indicators
-
-### Temporal Change Detection
-
-Change detection uses vector distance metrics:
-
-```python
-# Year-to-year change
-change = ||v_year2 - v_year1||  # Euclidean distance
-
-# Cumulative change
-cumulative = Σ ||v_t+1 - v_t||  # Sum of consecutive changes
-
-# Change score (weighted combination)
-score = 0.4 * total_change + 0.3 * cumulative_change + 0.3 * temporal_variance
-```
-
-### Region Assignment
-
-Points are assigned to regions using geometric containment:
-
-```python
-from shapely.geometry import Point, Polygon
-
-point = Point(longitude, latitude)
-for region in regions:
-    if region.contains(point):
-        # Point belongs to this region
-```
-
-## 📈 Output Examples
-
-### Regional Comparison Visualization
-
-![Mangrove Comparison](outputs/mangrove_comparison.png)
-
-- **Top-left**: Data point counts by region over time
-- **Top-right**: Mean spectral values evolution
-- **Bottom-left**: Vegetation index trends
-- **Bottom-right**: Heatmap of regional patterns
-
-### Temporal Analysis Dashboard
-
-![Temporal Analysis](outputs/mangrove_temporal_analysis.png)
-
-Six-panel comprehensive analysis:
-1. Regional change scores
-2. Cumulative change for most dynamic region
-3. Year-to-year changes comparison
-4. Spatial distribution with KML regions
-5. Feature vector magnitudes over time
-6. Maximum point changes per region
-
-### Interactive Map
-
-Open `mangrove_interactive_map.html` in a browser to explore:
-- KML region boundaries (color-coded)
-- Most dynamic points (red markers)
-- Satellite imagery basemap
-- Popup information with statistics
-
-## 🔧 Configuration
-
-Key parameters in the scripts:
-
-```python
-# In mangrove_analysis.py (lines 330-331)
-csv_path = "path/to/your/data.csv"
-kml_path = "path/to/your/regions.kml"
-
-# Adjust visualization output paths (line 268)
-plt.savefig('output/path/mangrove_comparison.png', dpi=300)
-```
-
-## 📊 Data Format
-
-### CSV Input Format
-
-```csv
-latitude,longitude,year,A00,A01,A02,...,A64
-26.2191,127.7267,2017,0.1234,0.5678,...,0.9012
-26.2192,127.7268,2017,0.2345,0.6789,...,0.0123
-...
-```
-
-### KML Input Format
-
-Standard Google Earth KML with Polygon features:
-
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<kml xmlns="http://www.opengis.net/kml/2.2">
-  <Document>
-    <Placemark>
-      <name>Region 1</name>
-      <Polygon>
-        <outerBoundaryIs>
-          <LinearRing>
-            <coordinates>
-              127.72,26.21,0
-              127.73,26.21,0
-              127.73,26.22,0
-              127.72,26.22,0
-              127.72,26.21,0
-            </coordinates>
-          </LinearRing>
-        </outerBoundaryIs>
-      </Polygon>
-    </Placemark>
-  </Document>
-</kml>
-```
-
-## 🐛 Troubleshooting
-
-### No points assigned to regions
-
-```
-WARNING: No points were assigned to any regions!
-```
-
-**Solution**: Check coordinate system alignment
-- CSV coordinates should be in WGS84 (longitude, latitude)
-- KML coordinates should match (longitude, latitude format)
-- Verify coordinate ranges overlap
-
-### Import errors
-
-```
-ModuleNotFoundError: No module named 'shapely'
-```
-
-**Solution**: Install all dependencies
 ```bash
-pip install -r requirements.txt
+python mangrove_temporal_analysis.py path/to/embeddings.csv path/to/regions.kml --out outputs/hiyagon
 ```
 
-### Memory issues with large datasets
+Two options help with sites that have many polygons or patchy coverage:
 
-For large CSV files (>1GB):
-- Process years separately
-- Use `pd.read_csv()` with `chunksize` parameter
-- Consider converting to Parquet format
+```bash
+python mangrove_temporal_analysis.py kokuba.csv kokuba.kml --top 4 --exclude Region_3
+```
 
-## 📚 Dependencies
+- `--top N` analyses only the N largest regions.
+- `--exclude` skips regions by name. Regions are numbered by their order in the KML file (`Region_1`, `Region_2`, ...), so the numbers stay the same from run to run. Use it for a region that the satellite data only partly covers.
 
-- **pandas**: Data manipulation
-- **numpy**: Numerical operations
-- **matplotlib/seaborn**: Static visualizations
-- **shapely**: Geometric operations
-- **geopandas**: Geospatial data handling
-- **folium**: Interactive maps
-- **contextily**: Basemap tiles
-- **Pillow**: Image processing
+You can also call it from Python:
 
-## 🌟 Applications
+```python
+from mangrove_temporal_analysis import run
 
-- **Ecosystem Monitoring**: Track mangrove health over time
-- **Conservation Planning**: Identify areas of concern
-- **Climate Change Research**: Detect environmental shifts
-- **Carbon Capture Assessment**: Monitor blue carbon ecosystems
-- **Biodiversity Studies**: Analyze habitat changes
+metrics, yearly_vectors, hotspots = run("embeddings.csv", "regions.kml", out_dir="outputs")
+```
 
-## 📄 License
+### Getting the embeddings
 
-MIT License - See LICENSE file for details
+The embeddings come from the Earth Engine dataset `GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL`. Sample every pixel inside your area of interest for each year and export the result as a CSV with the columns above. Any CSV in that layout will work, wherever it came from.
 
-## 👤 Author
+### What you get
 
-Alexandru Mihai
-Senior Research Technician - Computer Vision & Bioinformatics
-Okinawa Institute of Science and Technology (OIST)
-📧 alexandru-mihai@oist.jp
-🔗 [GitHub](https://github.com/alexandru-mihai-94) | [Website](https://alexandru-mihai.site)
+| File | Contents |
+| --- | --- |
+| `regional_temporal_analysis.csv` | Change metrics and score for each region, ranked |
+| `average_vectors_by_year.csv` | The mean embedding for each region and year |
+| `most_dynamic_points.csv` | The 10 pixels with the most change in each region |
+| `mangrove_temporal_analysis.png` | Six-panel summary figure |
+| `mangrove_interactive_map.html` | Map with region outlines and hotspot markers over satellite imagery |
 
-## 📖 Citation
+## Repository contents
 
-If you use this code in your research, please cite:
+```
+mangrove_temporal_analysis.py          the analysis (command line and Python)
+mangrove_temporal_analysis_viewer.html methodology page that embeds the two maps below
+hiyagon_interactive_map_11regions.html results for Hiyagon Wetland (11 sub-regions)
+kin_mangrove_interactive_map.html      results for the Kin / Kokuba River mangroves
+requirements.txt
+outputs/                               where results go by default (not tracked)
+```
+
+The three HTML files are the published results, served at [alexandru-mihai.com/mangrove-analysis](https://alexandru-mihai.com/mangrove-analysis/mangrove_temporal_analysis_viewer.html). Open the viewer page locally and it loads the two maps next to it.
+
+## A note on interpretation
+
+The embeddings show *that* a place has changed, not *what* changed. A high change score is a reason to take a closer look: compare with imagery, visit the site or fly a drone over it. It does not mean the stand is losing ground. At Hiyagon, for example, most of the change turned out to be the mangrove spreading outwards from a stable core.
+
+## Future work: LiDAR, elevation and predictive models
+
+Satellite embeddings are good at showing where mangroves are and where they are changing. They can't tell how tall the trees are or how much carbon they hold. The next stage of this project combines the satellite record with drone surveys and terrain data to answer those questions, and then to look ahead.
+
+**Drone LiDAR as ground truth.** Since late 2025 I have been flying a DJI Zenmuse L1 over mangrove stands across the Ryukyu Islands. Each flight gives a dense LiDAR point cloud and a centimetre-resolution orthophoto. The LiDAR separates the canopy from the ground underneath it, so we can measure tree height and density directly instead of inferring them from reflectance. The [Hiyagon report](https://alexandru-mihai.com/mangrove-analysis/hiyagon_report.html) shows what this adds. AlphaEarth, Sentinel-2, the orthophoto and the LiDAR all agree that the Hiyagon stand expanded between 2017 and 2025. But the LiDAR shows the stand is young and short, and that satellite-based estimates of its biomass are about three times too high. On Iriomote, stands we surveyed hold roughly 2.2 times less biomass than Global Mangrove Watch predicts ([Iriomote viewer](https://alexandru-mihai.com/mangrove-analysis/web_viewer/viewer.html)).
+
+**Elevation (DEM) as a constraint.** Mangroves grow only in a narrow band of the intertidal zone, so elevation is one of the strongest signals for where they can live. The plan is to put the AlphaEarth embeddings, Sentinel-2, ALOS-2/PALSAR-2 radar, a digital elevation model and the LiDAR-derived canopy height onto one shared 10 m grid. Mapping mangrove only within the plausible elevation range removes false positives such as inland forest, and puts each change hotspot in context: is it at the seaward edge, the landward edge, or in the middle of the stand?
+
+**Predictive models.** With drone measurements at some sites and satellite data everywhere, the next step is to learn the link between them:
+
+- *Canopy height and biomass.* Train models that predict LiDAR-measured canopy height and biomass from embeddings, radar and elevation. These models could then estimate biomass for sites and years that were never flown, back to 2017. The result would be a carbon time series for each stand that has been checked against field-scale measurements, instead of global maps that have not.
+- *Expansion and retreat.* Combine the yearly change maps with elevation, distance to channels and tidal exposure to model where mangroves are likely to spread or die back. Running that model with sea-level rise scenarios would show which stands have room to move inland and which are trapped against roads and sea walls.
+- *Change attribution.* Use the LiDAR and orthophotos to label what a high embedding change actually means on the ground (new growth, dieback, clearing, sediment movement), so the change score can become a classification.
+
+Some of this work is already visible on the website: a [map of drone flights](https://alexandru-mihai.com/internal_seminar/okinawa-mangroves-3d/interactive/missions.html) across Okinawa and a [3D LiDAR flythrough of Hiyagon](https://alexandru-mihai.com/internal_seminar/okinawa-mangroves-3d/interactive/cloud.html?site=hiyagon). It is also the subject of a manuscript in preparation, *Between land and sea: drone LiDAR mapping of mangrove ecosystems across the Ryukyu Archipelago*, presented as an invited talk at Island Biology 2026.
+
+## Troubleshooting
+
+- **"No pixels fall inside the selected regions."** The CSV and KML coordinates don't overlap. Both should be WGS84 longitude/latitude. Check that you haven't swapped the columns, and that both files cover the same site.
+- **Large CSVs.** A whole site over nine years can reach several gigabytes. Converting it to Parquet, or filtering to the area of interest before export, makes loading much faster.
+
+## Author
+
+Alexandru Mihai, Research Data Scientist, Marine Climate Change Unit, Okinawa Institute of Science and Technology (OIST)
+
+[alexandru-mihai.com](https://alexandru-mihai.com) · [GitHub](https://github.com/alexandru-mihai-94) · contact@alexandru-mihai.com
+
+## Citation
 
 ```bibtex
 @software{mihai2025mangrove,
   author = {Mihai, Alexandru},
-  title = {Mangrove Analysis: AlphaEarth Temporal Feature Vector Analysis},
-  year = {2025},
-  url = {https://github.com/alexandru-mihai-94/mangrove-analysis}
+  title  = {Mangrove Change Detection with AlphaEarth Embeddings},
+  year   = {2025},
+  url    = {https://github.com/alexandru-mihai-94/mangrove-analysis}
 }
 ```
 
-## 🤝 Contributing
+## License
 
-Contributions welcome! Please:
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Submit a pull request
+MIT. See [LICENSE](LICENSE).
 
-## 📝 Changelog
-
-### Version 1.0.0 (2025-01)
-- Initial release
-- Regional comparison analysis
-- Temporal change detection
-- Interactive visualization generation
-- Comprehensive statistical reporting
-
----
-
-**Note**: This project uses Google AlphaEarth embeddings. Ensure you have proper access to AlphaEarth API and follow Google Earth Engine's terms of service.
+AlphaEarth embeddings are provided by Google through Earth Engine. Their use is subject to the Earth Engine terms of service.
